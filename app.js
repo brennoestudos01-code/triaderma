@@ -118,7 +118,7 @@ async function historico(){
     L.append(s);
   }
 }
-function aba(h){$('wiz').hidden=h;$('hist').hidden=!h;if(h)historico()}
+function aba(h){$('tabA').ariaCurrent=!h;$('tabH').ariaCurrent=h;$('wiz').hidden=h;$('hist').hidden=!h;if(h)historico()}
 $('tabA').onclick=()=>aba(false);$('tabH').onclick=()=>aba(true);$('sair').onclick=()=>location.reload();
 const csv=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
 $('zip').onclick=async()=>{

@@ -1,18 +1,26 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRIADERMA-TO</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14433d">
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#132B4F">
 <style>
-:root{--bg:#f3f6f4;--fg:#17211f;--c:#fff;--p:#14433d;--a:#8a3b12;--l:#c9d4d0}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101816;--fg:#e8efec;--c:#19231f;--p:#2f7a6e;--a:#f0a878;--l:#34443f}}
-*{box-sizing:border-box}body{margin:0 auto;max-width:34rem;padding:0 1rem 2rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-h1{font-size:1.3rem;margin:1rem 0 0}h2{font-size:1.05rem;margin:0 0 .6rem}section{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:1rem;margin-top:1rem}
-label{display:block;margin:.5rem 0}input:not([type=checkbox]),select{width:100%;padding:.6rem;font:inherit;background:var(--c);color:var(--fg);border:1px solid var(--l);border-radius:6px}
-canvas{width:100%;margin-top:.6rem;touch-action:manipulation}button{width:100%;padding:.8rem;margin-top:.6rem;border:0;border-radius:8px;background:var(--p);color:#fff;font:600 1rem system-ui}
-#mst{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}#mst button{padding:0;height:2.6rem;margin:0;border:2px solid transparent;color:transparent}#mst button[aria-pressed=true]{border-color:var(--a);outline:2px solid var(--a)}
-.w{color:var(--a);font-weight:600}
-nav{display:flex;gap:.4rem}#lista img{width:100%;border-radius:6px}[hidden]{display:none!important}</style></head><body>
-<h1>TRIADERMA-TO</h1><p>Protótipo de pesquisa. Não faz diagnóstico nem substitui avaliação clínica.</p>
-<nav id="abas" hidden><button id="tabA">Avaliação</button><button id="tabH">Histórico</button><button id="sair">Sair</button></nav>
-<div id="wiz"><p id="pos"></p><section data-s="0"><h2>Entrar</h2><p>No primeiro acesso, o usuário e a senha digitados são criados neste aparelho.</p><label>Usuário<input id="user" autocomplete="off" autocapitalize="none"></label><label>Mínimo de 8 caracteres. Se for perdida, os dados não podem ser recuperados.<input id="senha" type="password" autocomplete="off"></label></section>
+:root{color-scheme:light;--f:#F6F7F5;--s:#ECEEEB;--n:#132B4F;--t:#00A499;--c:#4A5568;--g:#DCECEB;--b:#D5DDD9}
+*{box-sizing:border-box}body{margin:0 auto;max-width:32rem;padding:0 1rem 2.5rem;background:var(--f);color:var(--n);font:16px/1.55 system-ui,sans-serif}
+header{margin:0 -1rem;padding:1rem;background:#fff;border-bottom:3px solid var(--t)}header img{display:block;width:100%;max-width:21rem;margin:auto}
+.aviso{color:var(--c);font-size:.85rem;text-align:center}h2{font-size:1.15rem;margin:0 0 .8rem}
+section{background:#fff;border:1px solid var(--b);border-radius:14px;padding:1.25rem;margin-top:1rem}
+label{display:block;margin:.8rem 0;color:var(--c);font-size:.92rem}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:.3rem;padding:.7rem;font:inherit;background:var(--f);color:var(--n);border:1px solid var(--b);border-radius:8px}
+input[type=checkbox]{width:1.15rem;height:1.15rem;vertical-align:middle;margin-right:.4rem;accent-color:var(--t)}
+:focus-visible{outline:3px solid var(--t);outline-offset:2px}canvas,#lista img{width:100%;border-radius:8px;margin-top:.6rem}canvas{touch-action:manipulation}
+button{width:100%;min-height:3rem;margin-top:.7rem;border:1px solid var(--n);border-radius:10px;background:var(--n);color:#fff;font:600 1rem system-ui,sans-serif}
+#voltar,#exp,#sair{background:transparent;color:var(--n);border-color:var(--b)}
+nav{display:flex;gap:.3rem;margin-top:1rem;padding:.3rem;background:var(--s);border-radius:12px}nav button{margin:0;min-height:2.5rem;background:transparent;color:var(--c);border:0}nav button[aria-current=true]{background:var(--g);color:var(--n)}
+#pos{display:inline-block;margin:1rem 0 0;padding:.2rem .8rem;background:var(--g);border-radius:99px;font-size:.85rem}#pos:empty{display:none}
+#mst{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#mst button{margin:0;min-height:3rem;border:1px solid var(--b);color:transparent}#mst button[aria-pressed=true]{outline:3px solid var(--t);outline-offset:2px}
+.w{font-weight:600}#res:not(:empty){background:var(--g);padding:.8rem;border-radius:10px}#n{color:var(--c);font-size:.85rem;text-align:center}
+[hidden]{display:none!important}
+</style></head><body>
+<header><img src="cabecalho.webp" alt="TriaDerma TO, pesquisa, tecnologia e saúde pública"></header><p class="aviso">Protótipo de pesquisa. Não faz diagnóstico nem substitui avaliação clínica.</p>
+<nav id="abas" hidden><button id="tabA" aria-current="true">Avaliação</button><button id="tabH">Histórico</button><button id="sair">Sair</button></nav>
+<div id="wiz"><p id="pos"></p><section data-s="0"><h2>Entrar</h2><p>No primeiro acesso, o usuário e a senha digitados são criados neste aparelho.</p><label>Usuário<input id="user" autocomplete="off" autocapitalize="none"></label><label>Senha (mínimo de 8 caracteres). Se for perdida, os dados não podem ser recuperados.<input id="senha" type="password" autocomplete="off"></label></section>
 <section data-s="1" hidden><h2>Registro</h2><label><input type="checkbox" id="tcle"> TCLE assinado</label><label>Código do participante (sem nome)<input id="cod" placeholder="PN-001"></label></section>
 <section data-s="2" hidden><h2>Foto da lesão</h2><input type="file" accept="image/*" capture="environment" id="foto"><p id="q" aria-live="polite">Use luz natural indireta, sem flash, com a lesão centralizada.</p><canvas id="cv" hidden></canvas><p id="ita">Depois da foto, toque na pele sã ao lado da lesão para calcular o ITA°.</p></section>
 <section data-s="3" hidden><h2>Tom de pele (Monk)</h2><div id="mst"></div></section>
