@@ -61,17 +61,17 @@ function alertas(c){
   if(c.ulcera&&(c.semanas>=3||c.mata))a.push('Sinal de alerta para leishmaniose tegumentar: encaminhar para confirmação laboratorial.');
   return a.length?a.join(' '):'Indeterminado. A ausência de alerta não exclui doença; mantenha a avaliação clínica.';
 }
-const clinico=()=>({sensibilidade:$('sens').value||null,nervo:$('nervo').checked,ulcera:$('ulcera').checked,mata:$('mata').checked,semanas:$('sem').value===''?null:+$('sem').value});
+const clinico=()=>({idade:$('idade').value===''?null:+$('idade').value,sexo:$('sexo').value,local:$('local').value.trim(),anexos:$('anexos').checked,sensibilidade:$('sens').value||null,nervo:$('nervo').checked,ulcera:$('ulcera').checked,mata:$('mata').checked,semanas:$('sem').value===''?null:+$('sem').value});
 function mostra(n){
   passo=n;document.querySelectorAll('[data-s]').forEach(s=>s.hidden=+s.dataset.s!==n);
   $('pos').textContent=n?`Passo ${n} de 5`:'';$('voltar').hidden=n<2;$('avancar').hidden=n===5;$('res').textContent='';
-  if(n===5){const c=clinico();$('rev').textContent=`Código: ${$('cod').value}\nTom Monk: ${mst}\nITA°: ${ita??'não medido'}\nSensibilidade: ${c.sensibilidade??'não testada'}\nNervo espessado: ${c.nervo?'sim':'não'}\nÚlcera: ${c.ulcera?'sim':'não'}\nMata: ${c.mata?'sim':'não'}\nSemanas: ${c.semanas??'não informado'}\n\n${alertas(c)}`}
+  if(n===5){const c=clinico();$('rev').textContent=`Código: ${$('cod').value}\nTom Monk: ${mst}\nITA°: ${ita??'não medido'}\nIdade: ${c.idade??'não informada'}\nSexo: ${c.sexo||'não informado'}\nLocal: ${c.local||'não informado'}\nPelos/suor alterados: ${c.anexos?'sim':'não'}\nSensibilidade: ${c.sensibilidade??'não testada'}\nNervo espessado: ${c.nervo?'sim':'não'}\nÚlcera: ${c.ulcera?'sim':'não'}\nMata: ${c.mata?'sim':'não'}\nSemanas: ${c.semanas??'não informado'}\n\n${alertas(c)}`}
   scrollTo(0,0);
 }
 $('voltar').onclick=()=>mostra(passo-1);
 $('avancar').onclick=async()=>{
   const erro=m=>$('res').textContent=m;
-  if(passo===0){erro('Verificando…');try{await destrava($('senha').value)}catch(e){return erro(e.message)}$('senha').value=''}
+  if(passo===0){erro('Verificando…');try{await entrar($('user').value.trim(),$('senha').value)}catch(e){return erro(e.message)}$('senha').value='';$('abas').hidden=false}
   if(passo===1&&!($('tcle').checked&&$('cod').value.trim()))return erro('Marque o TCLE e informe o código.');
   if(passo===2&&!blob)return erro('Tire uma foto que passe no controle de qualidade.');
   if(passo===3&&!mst)return erro('Escolha o tom de pele.');
@@ -84,7 +84,7 @@ $('salvar').onclick=async()=>{
     const o=await cifra(chave,JSON.stringify({cod:$('cod').value.trim(),data:new Date().toISOString(),mst,ita,qual,clinico:c,alerta,foto}));
     await req((await loja('av','readwrite')).add(o));
     // limpa tudo para não misturar participantes
-    ['cod','sens','sem','foto'].forEach(i=>$(i).value='');['tcle','nervo','ulcera','mata'].forEach(i=>$(i).checked=false);
+    ['cod','sens','sem','foto','idade','sexo','local'].forEach(i=>$(i).value='');['tcle','anexos','nervo','ulcera','mata'].forEach(i=>$(i).checked=false);
     mst=ita=qual=blob=null;cv.hidden=true;$('q').textContent='Use luz natural indireta, sem flash, com a lesão centralizada.';$('q').className='';$('ita').textContent='Depois da foto, toque na pele sã para calcular o ITA°.';
     [...$('mst').children].forEach(x=>x.ariaPressed=false);
     mostra(1);$('res').textContent='Salvo. '+alerta;conta();
@@ -94,6 +94,39 @@ $('salvar').onclick=async()=>{
 $('exp').onclick=async()=>{
   const m=await req((await loja('meta')).get('m')),itens=await req((await loja('av')).getAll()),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({sal:m?.sal,itens})],{type:'application/json'}));a.download='triaderma-cifrado.json';a.click();
+};
+async function entrar(u,s){
+  if(!u)throw new Error('Informe o usuário.');
+  await destrava(s);
+  const m=await req((await loja('meta')).get('m'));
+  if(!m.u){m.u=await cifra(chave,u);await req((await loja('meta','readwrite')).put(m,'m'))}
+  else if(await abre(chave,m.u)!==u){chave=null;throw new Error('Usuário ou senha incorretos.')}
+}
+async function registros(){
+  const s=await loja('av'),[ks,vs]=await Promise.all([req(s.getAllKeys()),req(s.getAll())]);
+  return Promise.all(vs.map(async(v,i)=>({id:ks[i],r:JSON.parse(await abre(chave,v))})));
+}
+const el=(t,p={})=>Object.assign(document.createElement(t),p);
+async function historico(){
+  const L=$('lista');L.textContent='Carregando…';const todos=await registros();L.textContent=todos.length?'':'Nenhuma avaliação salva.';
+  for(const{id,r}of todos.reverse()){
+    const s=el('section'),dx=el('select'),met=el('input',{placeholder:'Método de confirmação (ex.: baciloscopia)',value:r.metodo||''}),ok=el('button',{textContent:'Salvar diagnóstico'}),del=el('button',{textContent:'Excluir avaliação'});
+    ['Sem confirmação','Hanseníase','Leishmaniose tegumentar','Outra lesão'].forEach(t=>dx.append(el('option',{textContent:t})));dx.value=r.diagnostico||'Sem confirmação';
+    s.append(el('h2',{textContent:r.cod+', '+new Date(r.data).toLocaleString('pt-BR')}),el('img',{src:'data:image/jpeg;base64,'+r.foto,alt:'Lesão de '+r.cod}),el('p',{textContent:r.alerta}),el('label',{textContent:'Diagnóstico de referência'}),dx,met,ok,del);
+    ok.onclick=async()=>{const o=await cifra(chave,JSON.stringify({...r,diagnostico:dx.value,metodo:met.value}));await req((await loja('av','readwrite')).put(o,id));r.diagnostico=dx.value;r.metodo=met.value;ok.textContent='Diagnóstico salvo'};
+    del.onclick=async()=>{if(!confirm('Excluir '+r.cod+'? Não há como desfazer.'))return;await req((await loja('av','readwrite')).delete(id));historico();conta()};
+    L.append(s);
+  }
+}
+function aba(h){$('wiz').hidden=h;$('hist').hidden=!h;if(h)historico()}
+$('tabA').onclick=()=>aba(false);$('tabH').onclick=()=>aba(true);$('sair').onclick=()=>location.reload();
+const csv=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+$('zip').onclick=async()=>{
+  if(!confirm('O arquivo sairá SEM criptografia. Guarde em local protegido. Continuar?'))return;
+  const z=new JSZip(),col=['arquivo','cod','data','mst','ita','idade','sexo','local','sensibilidade','nervo','anexos','ulcera','mata','semanas','alerta','diagnostico','metodo'],lin=[col.join(';')];
+  (await registros()).forEach(({id,r})=>{const arq=`imagens/${id}.jpg`;z.file(arq,r.foto,{base64:true});const t={...r,...r.clinico,arquivo:arq};lin.push(col.map(c=>csv(t[c])).join(';'))});
+  z.file('registros.csv','\ufeff'+lin.join('\r\n'));
+  const a=el('a',{href:URL.createObjectURL(await z.generateAsync({type:'blob'})),download:'triaderma-dados.zip'});a.click();
 };
 mostra(0);conta();
 navigator.storage?.persist?.();
