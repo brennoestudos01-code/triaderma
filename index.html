@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRIADERMA-TO</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14433d">
+<style>
+:root{--bg:#f3f6f4;--fg:#17211f;--c:#fff;--p:#14433d;--a:#8a3b12;--l:#c9d4d0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101816;--fg:#e8efec;--c:#19231f;--p:#2f7a6e;--a:#f0a878;--l:#34443f}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:34rem;padding:0 1rem 2rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.3rem;margin:1rem 0 0}h2{font-size:1.05rem;margin:0 0 .6rem}section{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:1rem;margin-top:1rem}
+label{display:block;margin:.5rem 0}input:not([type=checkbox]),select{width:100%;padding:.6rem;font:inherit;background:var(--c);color:var(--fg);border:1px solid var(--l);border-radius:6px}
+canvas{width:100%;margin-top:.6rem;touch-action:manipulation}button{width:100%;padding:.8rem;margin-top:.6rem;border:0;border-radius:8px;background:var(--p);color:#fff;font:600 1rem system-ui}
+#mst{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}#mst button{padding:0;height:2.6rem;margin:0;border:2px solid transparent;color:transparent}#mst button[aria-pressed=true]{border-color:var(--a);outline:2px solid var(--a)}
+.w{color:var(--a);font-weight:600}
+</style></head><body>
+<h1>TRIADERMA-TO</h1><p>Protótipo de pesquisa. Não faz diagnóstico nem substitui avaliação clínica.</p>
+<p id="pos"></p><section data-s="0"><h2>Senha do aparelho</h2><label>Mínimo de 8 caracteres. Se for perdida, os dados não podem ser recuperados.<input id="senha" type="password" autocomplete="off"></label></section>
+<section data-s="1"><h2>Registro</h2><label><input type="checkbox" id="tcle"> TCLE assinado</label><label>Código do participante (sem nome)<input id="cod" placeholder="PN-001"></label></section>
+<section data-s="2"><h2>Foto da lesão</h2><input type="file" accept="image/*" capture="environment" id="foto"><p id="q" aria-live="polite">Use luz natural indireta, sem flash, com a lesão centralizada.</p><canvas id="cv" hidden></canvas><p id="ita">Depois da foto, toque na pele sã ao lado da lesão para calcular o ITA°.</p></section>
+<section data-s="3"><h2>Tom de pele (Monk)</h2><div id="mst"></div></section>
+<section data-s="4"><h2>Dados clínicos</h2>
+<label>Sensibilidade na lesão<select id="sens"><option value="">Não testada</option><option value="normal">Preservada</option><option value="alterada">Diminuída ou ausente</option></select></label>
+<label><input type="checkbox" id="nervo"> Nervo periférico espessado</label>
+<label><input type="checkbox" id="ulcera"> Úlcera de bordas elevadas</label>
+<label><input type="checkbox" id="mata"> Exposição a área de mata</label>
+<label>Tempo de evolução (semanas)<input id="sem" type="number" min="0" inputmode="numeric"></label></section>
+<section data-s="5"><h2>Revisar e salvar</h2><p id="rev" style="white-space:pre-line"></p><button id="salvar">Salvar avaliação</button></section>
+<p id="res" class="w" aria-live="assertive"></p>
+<button id="voltar">Voltar</button><button id="avancar">Continuar</button>
+<button id="exp">Exportar cópia criptografada</button><p id="n"></p>
+<script src="app.js"></script></body></html>
