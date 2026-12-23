@@ -36,6 +36,13 @@ nav{display:flex;gap:.3rem;margin-top:1rem;padding:.3rem;background:var(--s);bor
 <label>Tempo de evolução (semanas)<input id="sem" type="number" min="0" inputmode="numeric"></label></section>
 <section data-s="5" hidden><h2>Revisar e salvar</h2><p id="rev" style="white-space:pre-line"></p><button id="salvar">Salvar avaliação</button></section>
 <p id="res" class="w" aria-live="assertive"></p>
+<section
+    id="triaderma-alerta"
+    class="triaderma-alerta"
+    role="status"
+    aria-live="polite"
+    hidden>
+</section>
 <button id="voltar">Voltar</button><button id="avancar">Continuar</button>
 </div>
 <div id="hist" hidden><h2>Histórico</h2><button id="zip">Baixar dados e imagens (ZIP)</button><button id="exp">Baixar cópia criptografada</button><div id="lista"></div></div>
