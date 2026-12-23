@@ -184,12 +184,8 @@ ${orientacao}`;
 
     limparAvisoTriaderma();
 
-    const hanseniase = c.sensibilidade==='alterada' || c.nervo;
-    const leishmaniose = c.ulcera && (c.semanas>=3 || c.mata);
-
-    if(hanseniase || leishmaniose){
-      mostrarAvisoTriaderma({classe:"INCONCLUSIVO"});
-    }
+    // Os alertas clínicos permanecem separados da futura classificação por IA.
+    // INCONCLUSIVO será acionado somente pelo módulo de classificação.
     
   } else {
     limparAvisoTriaderma();
