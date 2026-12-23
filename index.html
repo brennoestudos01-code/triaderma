@@ -17,6 +17,60 @@ nav{display:flex;gap:.3rem;margin-top:1rem;padding:.3rem;background:var(--s);bor
 #mst{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#mst button{margin:0;min-height:3rem;border:1px solid var(--b);color:transparent}#mst button[aria-pressed=true]{outline:3px solid var(--t);outline-offset:2px}
 .w{font-weight:600}#res:not(:empty){background:var(--g);padding:.8rem;border-radius:10px}#n{color:var(--c);font-size:.85rem;text-align:center}
 [hidden]{display:none!important}
+
+/* TRIADERMA-TO — ALERTAS DE CLASSIFICAÇÃO */
+
+.triaderma-alerta {
+    margin: 18px 0;
+    padding: 18px;
+    border-radius: 12px;
+    animation: triaderma-aparecer 0.25s ease;
+}
+
+.triaderma-alerta--outra {
+    background: #FFF7E6;
+    border: 1px solid #D69B35;
+    color: #614500;
+}
+
+.triaderma-alerta--inconclusivo {
+    background: #F1F5F9;
+    border: 1px solid #94A3B8;
+    color: #334155;
+}
+
+.triaderma-alerta__titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.triaderma-alerta__mensagem {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.triaderma-alerta__rodape {
+    font-size: 12px;
+    line-height: 1.5;
+    opacity: 0.85;
+}
+
+@keyframes triaderma-aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 </style></head><body>
 <header><img src="cabecalho.webp" alt="TriaDerma TO, pesquisa, tecnologia e saúde pública"></header><p class="aviso">Protótipo de pesquisa. Não faz diagnóstico nem substitui avaliação clínica.</p>
 <nav id="abas" hidden><button id="tabA" aria-current="true">Avaliação</button><button id="tabH">Histórico</button><button id="sair">Sair</button></nav>
@@ -36,6 +90,7 @@ nav{display:flex;gap:.3rem;margin-top:1rem;padding:.3rem;background:var(--s);bor
 <label>Tempo de evolução (semanas)<input id="sem" type="number" min="0" inputmode="numeric"></label></section>
 <section data-s="5" hidden><h2>Revisar e salvar</h2><p id="rev" style="white-space:pre-line"></p><button id="salvar">Salvar avaliação</button></section>
 <p id="res" class="w" aria-live="assertive"></p>
+
 <section
     id="triaderma-alerta"
     class="triaderma-alerta"
@@ -43,6 +98,7 @@ nav{display:flex;gap:.3rem;margin-top:1rem;padding:.3rem;background:var(--s);bor
     aria-live="polite"
     hidden>
 </section>
+
 <button id="voltar">Voltar</button><button id="avancar">Continuar</button>
 </div>
 <div id="hist" hidden><h2>Histórico</h2><button id="zip">Baixar dados e imagens (ZIP)</button><button id="exp">Baixar cópia criptografada</button><div id="lista"></div></div>

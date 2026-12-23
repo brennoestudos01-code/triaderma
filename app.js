@@ -61,13 +61,142 @@ function alertas(c){
   if(c.ulcera&&(c.semanas>=3||c.mata))a.push('Sinal de alerta para leishmaniose tegumentar: encaminhar para confirmação laboratorial.');
   return a.length?a.join(' '):'Indeterminado. A ausência de alerta não exclui doença; mantenha a avaliação clínica.';
 }
+
+// ======================================================
+// TRIADERMA-TO — MÓDULO DE ALERTAS
+// ======================================================
+
+function mostrarAvisoTriaderma(resultado) {
+
+    const area = document.getElementById("triaderma-alerta");
+
+    if (!area) {
+        console.warn("Área de alertas não encontrada.");
+        return;
+    }
+
+    area.replaceChildren();
+    area.hidden = true;
+
+    const classe = String(resultado?.classe || "")
+        .trim()
+        .toUpperCase();
+
+    let tipo = "";
+    let titulo = "";
+    let mensagem = "";
+    let rodape = "";
+
+    if (
+        resultado?.abstencao === true ||
+        resultado?.ood === true ||
+        classe === "INCONCLUSIVO"
+    ) {
+        tipo = "inconclusivo";
+        titulo = "CLASSIFICAÇÃO INCONCLUSIVA";
+
+        mensagem =
+            "Não foi possível obter uma classificação suficientemente confiável.";
+
+        rodape =
+            "Este resultado não exclui doença. Recomenda-se avaliação clínica.";
+
+    } else if (classe === "OUTRA_LESÃO") {
+
+        tipo = "outra";
+        titulo = "ATENÇÃO — OUTRA LESÃO DERMATOLÓGICA";
+
+        mensagem =
+            "A análise identificou características mais compatíveis com condições dermatológicas diferentes de hanseníase e leishmaniose tegumentar.";
+
+        rodape =
+            "Recomenda-se avaliação clínica cuidadosa. Esta classificação não identifica uma doença específica, não confirma diagnóstico e não exclui as doenças-alvo.";
+
+    } else {
+        return;
+    }
+
+    const tituloElemento = document.createElement("div");
+    tituloElemento.className = "triaderma-alerta__titulo";
+    tituloElemento.textContent = "⚠ " + titulo;
+
+    const mensagemElemento = document.createElement("p");
+    mensagemElemento.className = "triaderma-alerta__mensagem";
+    mensagemElemento.textContent = mensagem;
+
+    const rodapeElemento = document.createElement("p");
+    rodapeElemento.className = "triaderma-alerta__rodape";
+    rodapeElemento.textContent = rodape;
+
+    area.className =
+        "triaderma-alerta triaderma-alerta--" + tipo;
+
+    area.append(
+        tituloElemento,
+        mensagemElemento,
+        rodapeElemento
+    );
+
+    area.hidden = false;
+}
+
+function limparAvisoTriaderma() {
+    const area = document.getElementById("triaderma-alerta");
+
+    if (area) {
+        area.replaceChildren();
+        area.hidden = true;
+    }
+}
+
+// ======================================================
+
+
 const clinico=()=>({idade:$('idade').value===''?null:+$('idade').value,sexo:$('sexo').value,local:$('local').value.trim(),anexos:$('anexos').checked,sensibilidade:$('sens').value||null,nervo:$('nervo').checked,ulcera:$('ulcera').checked,mata:$('mata').checked,semanas:$('sem').value===''?null:+$('sem').value});
+
 function mostra(n){
-  passo=n;document.querySelectorAll('[data-s]').forEach(s=>s.hidden=+s.dataset.s!==n);
-  $('pos').textContent=n?`Passo ${n} de 5`:'';$('voltar').hidden=n<2;$('avancar').hidden=n===5;$('res').textContent='';
-  if(n===5){const c=clinico();$('rev').textContent=`Código: ${$('cod').value}\nTom Monk: ${mst}\nITA°: ${ita??'não medido'}\nIdade: ${c.idade??'não informada'}\nSexo: ${c.sexo||'não informado'}\nLocal: ${c.local||'não informado'}\nPelos/suor alterados: ${c.anexos?'sim':'não'}\nSensibilidade: ${c.sensibilidade??'não testada'}\nNervo espessado: ${c.nervo?'sim':'não'}\nÚlcera: ${c.ulcera?'sim':'não'}\nMata: ${c.mata?'sim':'não'}\nSemanas: ${c.semanas??'não informado'}\n\n${alertas(c)}`}
+  passo=n;
+  document.querySelectorAll('[data-s]').forEach(s=>s.hidden=+s.dataset.s!==n);
+
+  $('pos').textContent=n?`Passo ${n} de 5`:'';
+  $('voltar').hidden=n<2;
+  $('avancar').hidden=n===5;
+  $('res').textContent='';
+
+  if(n===5){
+    const c=clinico();
+    const orientacao=alertas(c);
+
+    $('rev').textContent=`Código: ${$('cod').value}
+Tom Monk: ${mst}
+ITA°: ${ita??'não medido'}
+Idade: ${c.idade??'não informada'}
+Sexo: ${c.sexo||'não informado'}
+Local: ${c.local||'não informado'}
+Pelos/suor alterados: ${c.anexos?'sim':'não'}
+Sensibilidade: ${c.sensibilidade??'não testada'}
+Nervo espessado: ${c.nervo?'sim':'não'}
+Úlcera: ${c.ulcera?'sim':'não'}
+Mata: ${c.mata?'sim':'não'}
+Semanas: ${c.semanas??'não informado'}
+
+${orientacao}`;
+
+    limparAvisoTriaderma();
+
+    const hanseniase = c.sensibilidade==='alterada' || c.nervo;
+    const leishmaniose = c.ulcera && (c.semanas>=3 || c.mata);
+
+    if(hanseniase || leishmaniose){
+      mostrarAvisoTriaderma({classe:"INCONCLUSIVO"});
+    }
+  } else {
+    limparAvisoTriaderma();
+  }
+
   scrollTo(0,0);
 }
+
 $('voltar').onclick=()=>mostra(passo-1);
 $('avancar').onclick=async()=>{
   const erro=m=>$('res').textContent=m;
