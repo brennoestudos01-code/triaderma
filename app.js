@@ -190,6 +190,7 @@ ${orientacao}`;
     if(hanseniase || leishmaniose){
       mostrarAvisoTriaderma({classe:"INCONCLUSIVO"});
     }
+    
   } else {
     limparAvisoTriaderma();
   }
